@@ -2,7 +2,7 @@
   "name": "KV Ijaraga Berish Tizimi",
   "short_name": "KV Tizim",
   "description": "Kvartiralarni ijaraga berish boshqaruv tizimi",
-  "start_url": "/index.html",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0a0f1e",
