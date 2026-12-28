@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>KV Ijaraga Berish</title>
+  <link rel="stylesheet" href="index.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script src="supabase.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <div class="logo">🏠</div>
+    <h1>KV Boshqaruv</h1>
+    <button class="btn-glow" id="btnAddKv">＋ KV</button>
+  </header>
+
+  <main class="container">
+    <section class="stats">
+      <div class="stat-card stat-blue" id="statJami">
+        <div class="stat-icon">👥</div>
+        <div class="stat-info">
+          <div class="stat-value" id="jamiIjarachi">—</div>
+          <div class="stat-label">Jami ijarachi</div>
+        </div>
+      </div>
+      <div class="stat-card stat-yellow" id="statYaqin">
+        <div class="stat-icon">⏰</div>
+        <div class="stat-info">
+          <div class="stat-value" id="yaqinSoni">—</div>
+          <div class="stat-label">To'lovi yaqin</div>
+        </div>
+      </div>
+      <div class="stat-card stat-red" id="statQarzdor">
+        <div class="stat-icon">🔴</div>
+        <div class="stat-info">
+          <div class="stat-value" id="qarzdorSoni">—</div>
+          <div class="stat-label">Qarzdor</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="kv-list" id="kvList">
+      <p class="loading">Yuklanmoqda...</p>
+    </section>
+  </main>
+
+  <!-- KV modal -->
+  <div class="modal-overlay" id="kvModal">
+    <div class="modal modal-small">
+      <div class="modal-header">
+        <h3 id="kvModalTitle">KV qo'shish</h3>
+        <button class="modal-close" onclick="yop('kvModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="kvId">
+        <label>Nomi *</label>
+        <input type="text" id="kvNomi" placeholder="1-xonadon">
+        <label>Sig'imi * (necha kishi)</label>
+        <input type="number" id="kvSigimi" placeholder="4" min="1">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="yop('kvModal')">Bekor</button>
+        <button class="btn btn-primary" id="kvSave">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ro'yxat modal -->
+  <div class="modal-overlay" id="listModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="listModalTitle">Ro'yxat</h3>
+        <button class="modal-close" onclick="yop('listModal')">✕</button>
+      </div>
+      <div class="modal-body" id="listModalBody"></div>
+    </div>
+  </div>
+
+  <!-- O'chirish -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal modal-small">
+      <div class="modal-header"><h3>O'chirishni tasdiqlang</h3></div>
+      <div class="modal-body">
+        <p>Rostdan ham <b id="deleteKvNomi"></b> ni o'chirmoqchimisiz?</p>
+        <p class="warning">Barcha ijarachilar va to'lovlar o'chadi!</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="yop('deleteModal')">Bekor</button>
+        <button class="btn btn-danger" id="deleteConfirm">O'chirish</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>

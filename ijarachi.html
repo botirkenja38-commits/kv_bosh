@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Ijarachilar</title>
+  <link rel="stylesheet" href="ijarachi.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" href="icon-192.png">
+  <script src="supabase.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <button class="back-btn" onclick="window.location.href='index.html'">←</button>
+    <h1 id="kvTitle">Ijarachilar</h1>
+    <button class="btn-glow" id="btnAdd">＋ Ijarachi</button>
+  </header>
+
+  <div class="filter-bar">
+    <label>🚪 Xona:</label>
+    <select id="xonaFilter"><option value="">Barchasi</option></select>
+  </div>
+
+  <main class="container" id="listContainer">
+    <p class="loading">Yuklanmoqda...</p>
+  </main>
+
+  <!-- Karta modal -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="dTitle">Ijarachi</h3>
+        <button class="modal-close" onclick="window.yop('detailModal')">✕</button>
+      </div>
+      <div class="modal-body" id="dBody"></div>
+      <div class="modal-footer" style="flex-wrap:wrap;">
+        <button class="btn btn-secondary" id="dBtnDoc">📄 Xujjatlar</button>
+        <button class="btn btn-primary" id="dBtnEdit">✏️ Tahrirlash</button>
+        <button class="btn btn-danger" id="dBtnDelete">🗑️ O'chirish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forma modal -->
+  <div class="modal-overlay" id="formModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="formTitle">Ijarachi qo'shish</h3>
+        <button class="modal-close" onclick="window.yop('formModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="fId">
+        <label>Profil rasmi</label>
+        <input type="file" id="fProfil" accept="image/*">
+        <label>Ismi *</label>
+        <input type="text" id="fIsmi" placeholder="Alisher Karimov">
+        <label>No'meri</label>
+        <input type="tel" id="fNomer" placeholder="+998 90 123 45 67">
+        <label>Telegram nik</label>
+        <input type="text" id="fTelegram" placeholder="@alisher">
+        <label>Oylik to'lov * (so'm)</label>
+        <input type="number" id="fOylik" placeholder="1500000" min="1" inputmode="numeric">
+        <label>Kelgan kuni *</label>
+        <input type="date" id="fKelgan">
+        <label>Xonasi *</label>
+        <input type="text" id="fHona" placeholder="1-xona">
+        <label>Pasport oldi</label>
+        <input type="file" id="fPasOld" accept="image/*">
+        <label>Pasport orqasi</label>
+        <input type="file" id="fPasOrqa" accept="image/*">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="window.yop('formModal')">Bekor</button>
+        <button class="btn btn-primary" id="formSave">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- To'lov modal -->
+  <div class="modal-overlay" id="payModal">
+    <div class="modal modal-small">
+      <div class="modal-header">
+        <h3>💰 To'lov</h3>
+        <button class="modal-close" onclick="window.yop('payModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="payId">
+        <p class="pay-name" id="payName"></p>
+        <p class="pay-info" id="payInfo"></p>
+        <label>Summa * (so'm)</label>
+        <input type="number" id="paySumma" placeholder="1500000" min="1" inputmode="numeric">
+        <label>Izoh</label>
+        <input type="text" id="payIzoh" placeholder="Qo'shimcha izoh">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="window.yop('payModal')">Bekor</button>
+        <button class="btn btn-primary" id="paySave">To'lash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Xujjatlar -->
+  <div class="modal-overlay" id="docModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📄 Xujjatlar</h3>
+        <button class="modal-close" onclick="window.yop('docModal')">✕</button>
+      </div>
+      <div class="modal-body doc-body" id="docBody"></div>
+    </div>
+  </div>
+
+  <!-- O'chirish -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal modal-small">
+      <div class="modal-header"><h3>O'chirish</h3></div>
+      <div class="modal-body">
+        <p>Rostdan ham <b id="deleteIjarachiNomi"></b> ni o'chirmoqchimisiz?</p>
+        <p class="warning">Barcha to'lovlar va tarix o'chadi!</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="window.yop('deleteModal')">Bekor</button>
+        <button class="btn btn-danger" id="deleteConfirm">O'chirish</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="ijarachi">👥<span>Ijarachi</span></button>
+    <button class="nav-btn" data-page="xarajat">💸<span>Xarajat</span></button>
+    <button class="nav-btn" data-page="hisobot">📊<span>Hisobot</span></button>
+    <button class="nav-btn" data-page="navbatchi">🧹<span>Navbatchi</span></button>
+  </nav>
+
+  <script src="config.js"></script>
+  <script src="ijarachi.js"></script>
+</body>
+</html>

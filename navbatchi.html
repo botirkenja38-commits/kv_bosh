@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Navbatchilik</title>
+  <link rel="stylesheet" href="navbatchi.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" href="icon-192.png">
+  <script src="supabase.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <button class="back-btn" onclick="window.location.href='index.html'">←</button>
+    <h1>🧹 Navbatchilik</h1>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <div class="card-head">
+        <h3>📋 Ishlar ro'yxati</h3>
+        <div class="card-head-btns">
+          <button class="btn-icon btn-sms" id="btnSmsShablon" title="SMS matni">💬</button>
+          <button class="btn-icon btn-add" id="btnAddIsh" title="Ish qo'shish">＋</button>
+        </div>
+      </div>
+      <div id="ishlarList"><p class="loading">Yuklanmoqda...</p></div>
+    </div>
+
+    <div class="card">
+      <h3>👥 Ijarachilar (oxirgi ish vaqti bo'yicha)</h3>
+      <div id="ijarachilarList"><p class="loading">Yuklanmoqda...</p></div>
+    </div>
+  </main>
+
+  <!-- Ish qo'shish -->
+  <div class="modal-overlay" id="ishModal">
+    <div class="modal modal-small">
+      <div class="modal-header">
+        <h3>➕ Yangi ish</h3>
+        <button class="modal-close" onclick="window.yop('ishModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Ish nomi *</label>
+        <input type="text" id="ishNomi" placeholder="Oshxona tozalash">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="window.yop('ishModal')">Bekor</button>
+        <button class="btn btn-primary" id="ishSave">Qo'shish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SMS shablon -->
+  <div class="modal-overlay" id="smsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 SMS matni</h3>
+        <button class="modal-close" onclick="window.yop('smsModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint">Har bir ijarachiga avtomatik to'ldiriladi:</p>
+        <textarea id="smsShablon" rows="5"></textarea>
+        <div class="hint-box">
+          <b>{ism}</b> → ijarachi ismi<br>
+          <b>{vazifa}</b> → oxirgi ish nomi
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="window.yop('smsModal')">Bekor</button>
+        <button class="btn btn-primary" id="smsSave">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ish belgilash -->
+  <div class="modal-overlay" id="belgiModal">
+    <div class="modal modal-small">
+      <div class="modal-header">
+        <h3 id="belgiTitle">📋 Ish belgilash</h3>
+        <button class="modal-close" onclick="window.yop('belgiModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="belgiIjarachiId">
+        <label>Ish tanlang *</label>
+        <select id="belgiIsh"></select>
+        <label>Sana *</label>
+        <input type="date" id="belgiSana">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="window.yop('belgiModal')">Bekor</button>
+        <button class="btn btn-primary" id="belgiSave">Belgilash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tarix -->
+  <div class="modal-overlay" id="tarixModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="tarixTitle">📜 Oxirgi ishlar</h3>
+        <button class="modal-close" onclick="window.yop('tarixModal')">✕</button>
+      </div>
+      <div class="modal-body" id="tarixBody"></div>
+    </div>
+  </div>
+
+  <!-- Arxivlash -->
+  <div class="modal-overlay" id="arxivModal">
+    <div class="modal modal-small">
+      <div class="modal-header"><h3>Arxivlash</h3></div>
+      <div class="modal-body">
+        <p>Rostdan ham <b id="arxivNomi"></b> ishini arxivlamoqchimisiz?</p>
+        <p class="hint">Asosiy ro'yxatda ko'rinmaydi, lekin tarixda qoladi.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="window.yop('arxivModal')">Bekor</button>
+        <button class="btn btn-danger" id="arxivConfirm">Arxivlash</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn" data-page="ijarachi">👥<span>Ijarachi</span></button>
+    <button class="nav-btn" data-page="xarajat">💸<span>Xarajat</span></button>
+    <button class="nav-btn" data-page="hisobot">📊<span>Hisobot</span></button>
+    <button class="nav-btn active" data-page="navbatchi">🧹<span>Navbatchi</span></button>
+  </nav>
+
+  <script src="config.js"></script>
+  <script src="navbatchi.js"></script>
+</body>
+</html>

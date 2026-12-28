@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Hisobot</title>
+  <link rel="stylesheet" href="hisobot.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" href="icon-192.png">
+  <script src="supabase.js"></script>
+  <script src="xlsx.min.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <button class="back-btn" onclick="window.location.href='index.html'">←</button>
+    <h1>📊 Hisobot</h1>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h3>📅 Davr</h3>
+      <div class="davr-row">
+        <div>
+          <label>Tur</label>
+          <select id="davrTur">
+            <option value="oy">Oy bo'yicha</option>
+            <option value="oraliq">Sana oralig'i</option>
+          </select>
+        </div>
+        <div id="oyTanlash">
+          <label>Oy</label>
+          <select id="tanOy"></select>
+        </div>
+        <div id="oraliqDan" style="display:none;">
+          <label>Dan</label>
+          <input type="date" id="tanDan">
+        </div>
+        <div id="oraliqGacha" style="display:none;">
+          <label>Gacha</label>
+          <input type="date" id="tanGacha">
+        </div>
+        <div>
+          <label>Yil</label>
+          <input type="number" id="tanYil" value="2026" min="2020" max="2035" inputmode="numeric">
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card stat-green">
+        <div class="stat-icon">💰</div>
+        <div class="stat-info">
+          <div class="stat-value" id="statTushum">—</div>
+          <div class="stat-label">Tushum</div>
+        </div>
+      </div>
+      <div class="stat-card stat-red">
+        <div class="stat-icon">💸</div>
+        <div class="stat-info">
+          <div class="stat-value" id="statXarajat">—</div>
+          <div class="stat-label">Xarajat</div>
+        </div>
+      </div>
+      <div class="stat-card stat-blue">
+        <div class="stat-icon">📈</div>
+        <div class="stat-info">
+          <div class="stat-value" id="statFoyda">—</div>
+          <div class="stat-label">Sof foyda</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="btn btn-primary btn-full" id="btnExcelUmumiy">
+        📥 .xls — oylik hisobot
+      </button>
+    </div>
+
+    <div class="card">
+      <h3>📆 Oylar kesimida</h3>
+      <div class="table-wrap">
+        <table class="oy-jadval">
+          <thead>
+            <tr><th>Oy</th><th>Tushum</th><th>Xarajat</th><th>Foyda</th></tr>
+          </thead>
+          <tbody id="oyJadvalBody">
+            <tr><td colspan="4" class="loading">Yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📋 Xarajatlar (oylar bo'yicha)</h3>
+      <div id="xarajatRoyxat"><p class="loading">Yuklanmoqda...</p></div>
+    </div>
+
+    <div class="card">
+      <h3>👤 Ijarachi to'lov tarixi</h3>
+      <label>Ijarachini tanlang</label>
+      <select id="tanIjarachi"><option value="">Tanlang...</option></select>
+      <button class="btn btn-primary btn-full" id="btnExcelIjarachi" style="margin-top:12px;">
+        📥 .xls — to'lov tarixi
+      </button>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn" data-page="ijarachi">👥<span>Ijarachi</span></button>
+    <button class="nav-btn" data-page="xarajat">💸<span>Xarajat</span></button>
+    <button class="nav-btn active" data-page="hisobot">📊<span>Hisobot</span></button>
+    <button class="nav-btn" data-page="navbatchi">🧹<span>Navbatchi</span></button>
+  </nav>
+
+  <script src="config.js"></script>
+  <script src="hisobot.js"></script>
+</body>
+</html>

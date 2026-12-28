@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Xarajatlar</title>
+  <link rel="stylesheet" href="xarajat.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" href="icon-192.png">
+  <script src="supabase.js"></script>
+</head>
+<body>
+
+  <header class="header">
+    <button class="back-btn" onclick="window.location.href='index.html'">←</button>
+    <h1>💸 Xarajatlar</h1>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h3>➕ Yangi xarajat</h3>
+      <label>Kategoriya *</label>
+      <select id="kategoriya">
+        <option value="">Tanlang...</option>
+        <option value="Kommunal">Kommunal</option>
+        <option value="Ta'mirlash">Ta'mirlash</option>
+        <option value="Tozalik">Tozalik</option>
+        <option value="Boshqa">Boshqa</option>
+      </select>
+      <label>Miqdor * (so'm)</label>
+      <input type="number" id="summa" placeholder="250000" min="1" inputmode="numeric">
+      <label>Izoh</label>
+      <input type="text" id="izoh" placeholder="Qo'shimcha izoh">
+      <button class="btn btn-primary btn-full" id="btnAdd">➕ Qo'shish</button>
+    </div>
+
+    <div class="card">
+      <h3>📜 Oxirgi 10 ta</h3>
+      <div id="xarajatList">
+        <p class="loading">Yuklanmoqda...</p>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal modal-small">
+      <div class="modal-header"><h3>Bekor qilish</h3></div>
+      <div class="modal-body">
+        <p>Bu xarajatni bekor qilmoqchimisiz?</p>
+        <p class="warning">Qaytarib bo'lmaydi!</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="window.yop('deleteModal')">Yo'q</button>
+        <button class="btn btn-danger" id="deleteConfirm">Ha</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn" data-page="ijarachi">👥<span>Ijarachi</span></button>
+    <button class="nav-btn active" data-page="xarajat">💸<span>Xarajat</span></button>
+    <button class="nav-btn" data-page="hisobot">📊<span>Hisobot</span></button>
+    <button class="nav-btn" data-page="navbatchi">🧹<span>Navbatchi</span></button>
+  </nav>
+
+  <script src="config.js"></script>
+  <script src="xarajat.js"></script>
+</body>
+</html>
