@@ -1,5 +1,5 @@
 // ============================================
-// NAVBATCHI — logikasi
+// NAVBATCHI — logikasi (Bajardi/Bajarmadi bilan)
 // ============================================
 
 const params = new URLSearchParams(window.location.search);
@@ -72,47 +72,74 @@ function renderIjarachilar() {
     return;
   }
 
-  const oxirgiMap = {};
+  // Faqat BAJARILGAN ishlarni hisobga olamiz (bajarildi === true)
+  const oxirgiBajarganMap = {};
   navbatchiTarix.forEach(t => {
-    if (!oxirgiMap[t.ijarachi_id] || new Date(t.sana) > new Date(oxirgiMap[t.ijarachi_id])) {
-      oxirgiMap[t.ijarachi_id] = t.sana;
+    if (t.bajarildi !== true) return; // faqat bajargаnlar
+    if (!oxirgiBajarganMap[t.ijarachi_id] ||
+        new Date(t.sana) > new Date(oxirgiBajarganMap[t.ijarachi_id].sana)) {
+      oxirgiBajarganMap[t.ijarachi_id] = t;
+    }
+  });
+
+  // Oxirgi ish yozuvi (holat belgisi uchun — ⏳/✅/❌)
+  const oxirgiYozuvMap = {};
+  navbatchiTarix.forEach(t => {
+    if (!oxirgiYozuvMap[t.ijarachi_id] ||
+        new Date(t.sana) > new Date(oxirgiYozuvMap[t.ijarachi_id].sana)) {
+      oxirgiYozuvMap[t.ijarachi_id] = t;
     }
   });
 
   const sorted = [...ijarachiList].map(ij => {
-    const oxirgi = oxirgiMap[ij.id] || null;
-    return { ij, info: kunlarOldin(oxirgi) };
+    const oxirgiBajargan = oxirgiBajarganMap[ij.id] || null;
+    const oxirgiYozuv = oxirgiYozuvMap[ij.id] || null;
+    const oxirgiSana = oxirgiBajargan ? oxirgiBajargan.sana : null;
+    return {
+      ij,
+      oxirgiBajargan,
+      oxirgiYozuv,
+      info: kunlarOldin(oxirgiSana)
+    };
   }).sort((a, b) => b.info.kun - a.info.kun);
 
-  el.innerHTML = sorted.map(({ ij, info }) => `
-    <div class="ij-item">
-      <div class="ij-top">
-        ${ij.profil_rasm
-          ? `<img src="${ij.profil_rasm}" class="ij-avatar">`
-          : `<div class="ij-avatar">👤</div>`}
-        <div class="ij-name-box">
-          <h4>${ij.ismi}</h4>
-          <div class="sub ${info.class}">Oxirgi ish: ${info.matn}</div>
+  el.innerHTML = sorted.map(({ ij, oxirgiYozuv, info }) => {
+    let holatIcon = '';
+    if (oxirgiYozuv) {
+      if (oxirgiYozuv.bajarildi === true) holatIcon = ' · ✅';
+      else if (oxirgiYozuv.bajarildi === false) holatIcon = ' · ❌';
+      else holatIcon = ' · ⏳';
+    }
+
+    return `
+      <div class="ij-item">
+        <div class="ij-top">
+          ${ij.profil_rasm
+            ? `<img src="${ij.profil_rasm}" class="ij-avatar">`
+            : `<div class="ij-avatar">👤</div>`}
+          <div class="ij-name-box">
+            <h4>${ij.ismi}</h4>
+            <div class="sub ${info.class}">Oxirgi bajargan ishi: ${info.matn}${holatIcon}</div>
+          </div>
+        </div>
+        <div class="ij-actions">
+          <button class="btn-act btn-belgi" onclick="belgiOch('${ij.id}')">
+            <span class="ic">📋</span>Belgilash
+          </button>
+          <button class="btn-act btn-tarix" onclick="tarixOch('${ij.id}')">
+            <span class="ic">📜</span>Avvalgi
+          </button>
+          <button class="btn-act btn-sms-act" onclick="smsYuborish('${ij.id}')">
+            <span class="ic">💬</span>SMS
+          </button>
+          <button class="btn-act btn-call" onclick="qongiroq('${ij.id}')" ${!ij.nomer ? 'disabled' : ''}>
+            <span class="ic">📞</span>Qo'ng'iroq
+          </button>
         </div>
       </div>
-      <div class="ij-actions">
-        <button class="btn-act btn-belgi" onclick="belgiOch('${ij.id}')">
-          <span class="ic">📋</span>Belgilash
-        </button>
-        <button class="btn-act btn-tarix" onclick="tarixOch('${ij.id}')">
-          <span class="ic">📜</span>Avvalgi
-        </button>
-        <button class="btn-act btn-sms-act" onclick="smsYuborish('${ij.id}')">
-          <span class="ic">💬</span>SMS
-        </button>
-        <button class="btn-act btn-call" onclick="qongiroq('${ij.id}')" ${!ij.nomer ? 'disabled' : ''}>
-          <span class="ic">📞</span>Qo'ng'iroq
-        </button>
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
-
 // Ish qo'shish
 document.getElementById('btnAddIsh').addEventListener('click', () => {
   document.getElementById('ishNomi').value = '';
@@ -202,16 +229,72 @@ window.tarixOch = function(ijarachiId) {
   if (!ij) return;
   const tarix = navbatchiTarix.filter(t => t.ijarachi_id === ijarachiId).slice(0, 10);
   document.getElementById('tarixTitle').textContent = `📜 ${ij.ismi}`;
+
   document.getElementById('tarixBody').innerHTML = tarix.length === 0
     ? '<p class="loading">Hali ish belgilanmagan.</p>'
-    : tarix.map(t => `
-        <div class="tarix-item">
-          <span class="tarix-vazifa">${t.vazifa}</span>
-          <span class="tarix-sana">${formatSana(t.sana)}</span>
-        </div>
-      `).join('');
+    : tarix.map(t => {
+        let holat = '';
+        if (t.bajarildi === true) {
+          holat = '<span style="color:#4ade80;font-weight:700;text-shadow:0 0 10px rgba(34,197,94,0.5);">✅ Bajardi</span>';
+        } else if (t.bajarildi === false) {
+          holat = '<span style="color:#f87171;font-weight:700;text-shadow:0 0 10px rgba(239,68,68,0.5);">❌ Bajarmadi</span>';
+        } else {
+          holat = `<button class="btn btn-primary" style="padding:5px 12px;font-size:12px;min-height:34px;" onclick="bajarishOch('${t.id}')">Baholash</button>`;
+        }
+
+        return `
+          <div class="tarix-item">
+            <div style="flex:1;min-width:0;">
+              <div class="tarix-vazifa">${t.vazifa}</div>
+              <div class="tarix-sana">${formatSana(t.sana)}</div>
+            </div>
+            <div style="flex-shrink:0;">${holat}</div>
+          </div>
+        `;
+      }).join('');
+
   document.getElementById('tarixModal').classList.add('active');
 };
+
+// ---------- BAJARDI / BAJARMADI ----------
+
+window.bajarishOch = function(tarixId) {
+  const t = navbatchiTarix.find(x => x.id === tarixId);
+  if (!t) return;
+  const ij = ijarachiList.find(i => i.id === t.ijarachi_id);
+
+  document.getElementById('bajarishTarixId').value = tarixId;
+  document.getElementById('bajarishTitle').textContent = '📋 ' + t.vazifa;
+  document.getElementById('bajarishInfo').textContent =
+    `${ij ? ij.ismi : 'Ijarachi'} — ${formatSana(t.sana)}`;
+
+  document.getElementById('bajarishModal').classList.add('active');
+
+  document.getElementById('btnBajardi').onclick = () => bajarishBelgilash(tarixId, true);
+  document.getElementById('btnBajarmadi').onclick = () => bajarishBelgilash(tarixId, false);
+};
+
+async function bajarishBelgilash(tarixId, bajarildi) {
+  const { error } = await supabaseClient
+    .from(JADVALLAR.navbatchi)
+    .update({ bajarildi })
+    .eq('id', tarixId);
+
+  if (error) return toast("Xatolik: " + error.message, 'error');
+
+  window.yop('bajarishModal');
+  toast(bajarildi ? "✅ Bajardi deb belgilandi" : "❌ Bajarmadi deb belgilandi");
+  malumotYukla();
+
+  // Agar tarix modal ochiq bo'lsa, uni ham yangilash
+  const tarixModal = document.getElementById('tarixModal');
+  if (tarixModal.classList.contains('active')) {
+    // Qayta ochish
+    const hozirgiSarlavha = document.getElementById('tarixTitle').textContent;
+    const ij = ijarachiList.find(i => hozirgiSarlavha.includes(i.ismi));
+    if (ij) setTimeout(() => tarixOch(ij.id), 100);
+  }
+}
 
 // SMS
 window.smsYuborish = function(ijarachiId) {
